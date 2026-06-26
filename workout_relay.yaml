@@ -1,0 +1,38 @@
+# HA package: receives Health Auto Export's REST workout export on an HA webhook and
+# forwards it to the Health Hub add-on's /ingest. Off-network via Nabu Casa.
+#
+# INSTALL
+#   1. Copy to <config>/packages/workout_relay.yaml on the Green.
+#   2. Ensure configuration.yaml has:
+#        homeassistant:
+#          packages: !include_dir_named packages
+#      then restart HA.
+#   3. Settings → Home Assistant Cloud → Webhooks → enable "Health workout relay";
+#      copy its https://hooks.nabu.casa/... URL.
+#   4. Health Auto Export → Automation → REST API → that URL; data type = Workouts;
+#      format = JSON; aggregate daily. (Do one bulk/date-range export too, to backfill.)
+#
+# The add-on is reached at the Green's host-mapped port 8768.
+
+rest_command:
+  health_workout_ingest:
+    url: "http://192.168.0.209:8768/ingest"
+    method: POST
+    content_type: "application/json"
+    payload: "{{ payload }}"
+
+automation:
+  - id: health_workout_relay
+    alias: Health workout relay
+    description: Forward Health Auto Export workout payloads to the Health Hub add-on.
+    mode: queued
+    max: 25
+    trigger:
+      - platform: webhook
+        webhook_id: "haex_wk_G0BJ40jgetZVPe77DaDoHfuGJEQ"
+        allowed_methods: [POST]
+        local_only: false
+    action:
+      - service: rest_command.health_workout_ingest
+        data:
+          payload: "{{ trigger.json | to_json }}"

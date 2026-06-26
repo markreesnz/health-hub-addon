@@ -1,0 +1,8 @@
+{
+  "_comment": "Add-on app config (no secrets). HA access uses the Supervisor token; the Anthropic key + notify service come from the add-on Options. Block/plan live in program.json.",
+  "port": 8768,
+  "default_model": "claude-sonnet-4-6",
+  "notify_service": "notify/mobile_app_marks_iphone",
+  "done_helper": "input_boolean.workout_done",
+  "oura_source_hint": "Oura"
+}

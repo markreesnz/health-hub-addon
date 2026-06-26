@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Health</title>
+<style>
+  :root{
+    --bg:#f4f6fa; --bg2:#ffffff; --card:#ffffff; --card2:#f1f4f9; --line:#e4e8f0;
+    --ink:#1b2330; --mut:#5d6675; --dim:#98a2b3;
+    --accent:#2f6df0; --good:#15a06b; --warn:#c98a1e; --bad:#e0484d; --purple:#7a5af0;
+    --shadow:0 1px 2px rgba(16,24,40,.04),0 2px 6px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:radial-gradient(1100px 560px at 75% -12%,#e7efff,transparent),var(--bg);
+    color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  header{position:sticky;top:0;z-index:10;display:flex;align-items:baseline;gap:12px;
+    padding:18px 22px;background:rgba(255,255,255,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  header h1{margin:0;font-size:19px;font-weight:680;letter-spacing:-.01em}
+  header .date{color:var(--mut);font-size:13px}
+  header .sp{flex:1}
+  .iconbtn{cursor:pointer;border:1px solid var(--line);background:var(--card2);color:var(--mut);
+    border-radius:9px;padding:7px 11px;font:inherit;font-size:13px}
+  .iconbtn:hover{border-color:var(--accent);color:var(--ink)}
+  .wrap{max-width:920px;margin:0 auto;padding:22px;display:flex;flex-direction:column;gap:22px}
+  .section-h{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);
+    margin:2px 2px 10px;font-weight:600}
+
+  /* hero tiles */
+  .hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+  .tile{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);
+    border-radius:16px;padding:15px 16px 10px;position:relative;overflow:hidden}
+  .tile .lab{font-size:12px;color:var(--mut);letter-spacing:.03em;display:flex;justify-content:space-between;align-items:center}
+  .tile .val{font-size:30px;font-weight:680;letter-spacing:-.02em;margin-top:3px;line-height:1.1}
+  .tile .val small{font-size:14px;color:var(--mut);font-weight:500;margin-left:3px}
+  .tile .delta{font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--card2)}
+  .delta.up{color:var(--good)} .delta.down{color:var(--bad)} .delta.flat{color:var(--dim)}
+  .tile .spark{height:34px;margin:8px -2px -2px}
+  .tile.empty .val{color:var(--dim);font-size:18px;font-weight:500;margin-top:10px}
+
+  /* cards */
+  .card{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:16px;padding:18px}
+  .card h2{margin:0 0 4px;font-size:15px;font-weight:640}
+
+  /* coaching */
+  .coach{white-space:pre-wrap;font-size:14.5px}
+  .coach h3{color:var(--accent);font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin:16px 0 4px}
+  .coach b{color:#0c1320}
+  .coach ul{margin:4px 0;padding-left:20px} .coach li{margin:3px 0}
+  .coachhead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .coachhead .sp{flex:1}
+  .stamp{font-size:11px;color:var(--dim)}
+
+  /* trends grid */
+  .trends{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .tcard{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:14px;padding:14px 14px 8px}
+  .tcard .top{display:flex;justify-content:space-between;align-items:baseline}
+  .tcard .nm{font-size:13px;color:var(--mut)}
+  .tcard .cur{font-size:18px;font-weight:660}
+  .tcard .rng{font-size:11px;color:var(--dim);margin-top:2px}
+  .chart{width:100%;height:80px;display:block;margin-top:6px}
+  .nochart{height:80px;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:12px}
+
+  /* workout */
+  .wk .focus{font-size:19px;font-weight:700;letter-spacing:-.01em}
+  .wk .meta{color:var(--mut);font-size:12.5px;margin:2px 0 10px}
+  .bar{height:6px;background:var(--card2);border-radius:99px;overflow:hidden;margin:10px 0}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--purple))}
+  .wk .sum{font-weight:600;margin:6px 0}
+  .wk details{margin-top:6px} .wk summary{cursor:pointer;color:var(--accent);font-size:13px}
+  .wk pre{white-space:pre-wrap;font:inherit;color:var(--mut);font-size:13.5px;margin:8px 0 0}
+  .log{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .log span{font-size:11px;color:var(--mut);background:var(--card2);border:1px solid var(--line);
+    border-radius:999px;padding:3px 9px}
+
+  /* plan */
+  .chips2{display:flex;flex-wrap:wrap;gap:6px}
+  .chips2 span{font-size:12px;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:3px 9px;color:var(--mut)}
+  .rules{margin:6px 0 0;padding-left:20px} .rules li{margin:4px 0;color:var(--mut);font-size:14px}
+  .pl-row{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border:1px solid var(--line);
+    border-radius:12px;background:var(--card);box-shadow:var(--shadow);margin-bottom:8px}
+  .pl-row.cur{border-color:var(--accent);box-shadow:0 0 0 2px rgba(47,109,240,.14),var(--shadow)}
+  .pl-row.done{opacity:.5}
+  .pl-num{font-size:11px;color:var(--dim);min-width:50px;font-weight:600;padding-top:2px}
+  .pl-body{flex:1} .pl-focus{font-weight:620} .pl-sum{font-size:13px;color:var(--mut);margin-top:1px}
+  .pl-row pre{white-space:pre-wrap;font:inherit;font-size:13px;color:var(--mut);margin:6px 0 0}
+  .pl-row summary{cursor:pointer;color:var(--accent);font-size:12px;margin-top:5px}
+  /* insights */
+  .ring{display:flex;align-items:center;gap:18px;margin:4px 0 10px}
+  .rlabel{font-size:13px;font-weight:640;padding:3px 11px;border-radius:999px}
+  .blrow{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+  .blrow:first-of-type{border-top:0}
+  .blrow .nm{min-width:92px;color:var(--mut);font-size:13px}
+  .blrow .tv{font-weight:660;min-width:58px;text-align:right}
+  .blrow .z{font-size:12px;font-weight:600;min-width:96px;text-align:right}
+  .dev{position:relative;height:9px;background:var(--card2);border-radius:99px;flex:1}
+  .dev-mid{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--dim);opacity:.5}
+  .dev-fill{position:absolute;top:0;bottom:0;border-radius:99px}
+  .ins-line{font-size:14px;margin:7px 0;color:var(--ink)}
+  .ins-line .k{color:var(--mut)}
+  .pill{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--card2)}
+  .rate{font-size:11px;font-weight:700;color:#fff;padding:3px 10px;border-radius:999px;text-transform:capitalize;min-width:78px;text-align:center}
+  .wkbars{display:flex;align-items:flex-end;gap:7px;height:96px;margin:10px 0 2px}
+  .wkbar{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+  .wkbar i{width:100%;background:var(--accent);border-radius:5px 5px 0 0;min-height:3px}
+  .wkbar.best i{background:var(--good)} .wkbar.worst i{background:var(--bad)}
+  .wkbar b{font-size:10px;color:var(--dim);font-weight:500}
+  .wkbar span{font-size:11px;color:var(--mut)}
+  .loadbars{display:flex;gap:18px;margin:10px 0 6px}
+  .loadbar{flex:1}
+  .loadbar .t{font-size:12px;color:var(--mut);display:flex;justify-content:space-between;margin-bottom:4px}
+  .loadbar .bar2{height:12px;background:var(--card2);border-radius:99px;overflow:hidden}
+  .loadbar .bar2 i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+  .rangebar{display:flex;align-items:center;justify-content:space-between}
+  .ranges{display:flex;gap:4px}
+  .range{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--mut);
+    border-radius:8px;padding:4px 11px;font:inherit;font-size:12px}
+  .range.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .muted{color:var(--mut)} a{color:var(--accent)}
+  dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;max-width:440px;width:92%;padding:22px}
+  dialog::backdrop{background:rgba(0,0,0,.6)}
+  label{display:block;font-size:12px;color:var(--mut);margin:12px 0 5px;text-transform:uppercase;letter-spacing:.03em}
+  input,select{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit}
+  .btn{cursor:pointer;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:10px;padding:9px 15px;font:inherit}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:640}
+  /* tabs */
+  .tabs{display:flex;gap:6px;padding:0 22px;border-bottom:1px solid var(--line);
+    position:sticky;top:59px;background:rgba(255,255,255,.82);backdrop-filter:blur(12px);z-index:9}
+  .tab{cursor:pointer;border:0;background:none;color:var(--mut);font:inherit;font-weight:560;
+    padding:11px 6px;margin:0 8px;border-bottom:2px solid transparent}
+  .tab.active{color:var(--ink);border-bottom-color:var(--accent)}
+  .panel{display:none} .panel.active{display:flex;flex-direction:column;gap:22px}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--card2);
+    border:1px solid var(--accent);padding:10px 16px;border-radius:10px;opacity:0;transition:.3s;pointer-events:none;font-size:13px}
+  .toast.show{opacity:1}
+  .skel{color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🩺 Health</h1><span class="date" id="date"></span>
+  <span class="sp"></span>
+  <span class="date" id="synced" style="font-size:11px"></span>
+  <button class="iconbtn" onclick="loadAll(true)">↻ Refresh</button>
+  <button class="iconbtn" onclick="openSettings()">⚙</button>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="dash" onclick="showTab('dash')">Dashboard</button>
+  <button class="tab" data-tab="insights" onclick="showTab('insights')">Insights</button>
+  <button class="tab" data-tab="coach" onclick="showTab('coach')">Coach</button>
+  <button class="tab" data-tab="plan" onclick="showTab('plan')">Plan</button>
+</nav>
+
+<div class="wrap">
+  <div class="panel active" id="panel-dash">
+    <div><div class="section-h">Today</div><div class="hero" id="hero"><span class="skel">Loading…</span></div></div>
+    <div>
+      <div class="rangebar"><span class="section-h" style="margin:0">Trends</span><span class="ranges" id="ranges"></span></div>
+      <div class="trends" id="trends"><span class="skel">Loading…</span></div>
+    </div>
+    <div class="card wk" id="wk"><span class="skel">Loading workout…</span></div>
+  </div>
+
+  <div class="panel" id="panel-coach">
+    <div class="card">
+      <div class="coachhead">
+        <h2>Coach</h2><span class="stamp" id="coachStamp"></span><span class="sp"></span>
+        <button class="iconbtn" onclick="runCoach(true)" id="coachBtn">Refresh analysis</button>
+      </div>
+      <div class="coach" id="coach"><span class="skel">No analysis yet.</span></div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-insights">
+    <div class="card" id="readiness"><span class="skel">Loading…</span></div>
+    <div class="card" id="agecard"></div>
+    <div class="card" id="loadcard"></div>
+    <div class="card" id="patterns"></div>
+  </div>
+
+  <div class="panel" id="panel-plan">
+    <div class="card" id="planHead"><span class="skel">Loading plan…</span></div>
+    <div><div class="section-h">Sessions</div><div id="planSeq"></div></div>
+  </div>
+</div>
+
+<dialog id="setDlg">
+  <h2 style="margin:0 0 4px">Settings</h2>
+  <label>Hub URL</label><input id="hub" placeholder="http://localhost:8768">
+  <label>Model</label>
+  <select id="model">
+    <option value="claude-sonnet-4-6">claude-sonnet-4-6 (default)</option>
+    <option value="claude-opus-4-8">claude-opus-4-8 (deeper)</option>
+  </select>
+  <label>Anthropic key <small style="text-transform:none;color:var(--dim)">(optional — hub uses its own)</small></label>
+  <input id="apiKey" type="password" placeholder="leave blank — hub provides it">
+  <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px">
+    <button class="btn" onclick="setDlg.close()">Cancel</button>
+    <button class="btn primary" onclick="saveSettings()">Save</button>
+  </div>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+const LS="mark-health-v2";
+const todayISO=new Date().toLocaleDateString("en-CA");
+let S=load();
+function dflt(){return {settings:{hub:(location.port?location.origin:"http://localhost:8768"),model:"claude-sonnet-4-6",apiKey:""},summary:"",coach:{}};}
+function load(){try{return Object.assign(dflt(),JSON.parse(localStorage.getItem(LS)||"{}"));}catch(e){return dflt();}}
+function save(){localStorage.setItem(LS,JSON.stringify(S));}
+
+let METRICS={},HIST={},WORKOUT=null,STATE={},PROG=null,INS=null;
+let uid=0;
+let histDays=365;
+const RANGES=[[30,"30d"],[90,"90d"],[365,"1y"],[3000,"All"]];
+
+const META={
+  hrv:{label:"HRV",unit:"ms",good:"up",dec:0,color:"#54d6a0"},
+  resting_hr:{label:"Resting HR",unit:"bpm",good:"down",dec:0,color:"#f0b35e"},
+  sleep:{label:"Sleep",unit:"h",good:"up",dec:1,color:"#9b8cff"},
+  steps:{label:"Steps",unit:"",good:"up",dec:0,color:"#5fb8ff"},
+  active_energy:{label:"Active energy",unit:"kJ",good:"up",dec:0,color:"#f07a9a"},
+  exercise_minutes:{label:"Exercise",unit:"min",good:"up",dec:0,color:"#54d6a0"},
+  heart_rate:{label:"Heart rate",unit:"bpm",good:"flat",dec:0,color:"#f0b35e"},
+  blood_oxygen:{label:"Blood O₂",unit:"%",good:"up",dec:0,color:"#5fb8ff"},
+  respiratory_rate:{label:"Respiratory",unit:"br/m",good:"flat",dec:1,color:"#9b8cff"},
+  weight:{label:"Weight",unit:"kg",good:"down",dec:1,color:"#f0b35e"},
+  vo2_max:{label:"VO₂ max",unit:"",good:"up",dec:1,color:"#2fb4a6"},
+  mindful_minutes:{label:"Meditation",unit:"min",good:"up",dec:0,color:"#9b8cff"},
+};
+const HERO=["hrv","resting_hr","sleep","steps"];
+const TRENDS=["hrv","resting_hr","vo2_max","sleep","weight","active_energy","exercise_minutes","mindful_minutes","steps","heart_rate"];
+
+document.getElementById("date").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
+function showTab(t){
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="panel-"+t));
+}
+loadAll();
+
+async function loadAll(force){
+  const h=S.settings.hub;
+  try{
+    const [m,hist,w,st,prog,ins,stat]=await Promise.all([
+      fetch(`${h}/metrics?date=${todayISO}`).then(r=>r.json()),
+      fetch(`${h}/history?days=${histDays}`).then(r=>r.json()),
+      fetch(`${h}/workout/current`).then(r=>r.json()),
+      fetch(`${h}/state`).then(r=>r.json()),
+      fetch(`${h}/program`).then(r=>r.json()),
+      fetch(`${h}/insights`).then(r=>r.json()),
+      fetch(`${h}/status`).then(r=>r.json()).catch(()=>null),
+    ]);
+    METRICS=m||{};HIST=hist||{};WORKOUT=w;STATE=st||{};PROG=prog;INS=ins;
+    renderSynced(stat);
+    if(st&&st.summary)S.summary=st.summary,save();
+  }catch(e){ document.getElementById("hero").innerHTML=`<span class="skel">Hub offline (${S.settings.hub}). Check ⚙.</span>`; return; }
+  renderRanges();renderHero();renderTrends();renderWorkout();renderPlan();renderInsights();
+  // coaching: cached per day unless forced
+  if(force) runCoach(true);
+  else if(S.coach.date===todayISO && S.coach.analysis){ showCoach(S.coach.analysis, S.coach.date); }
+  else runCoach(false);
+}
+
+// ---- value helpers ----
+function curVal(k){const m=METRICS[k];if(!m)return null;return k==="sleep"?m.asleep_hours:m.value;}
+function seriesAvg(k,n){const a=(HIST[k]||[]).slice(0,-1).slice(-n).map(d=>d.v);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null;}
+function fmt(v,d){if(v===null||v===undefined||isNaN(v))return "–";return Number(v).toLocaleString(undefined,{maximumFractionDigits:d});}
+
+// ---- charts (dependency-free SVG) ----
+function chart(data,{h=80,color="#5fb8ff",fill=true,band=null}={}){
+  data=(data||[]).filter(d=>typeof d.v==="number");
+  if(data.length<1) return `<div class="nochart">no data yet</div>`;
+  const W=300,H=h,pad=8,iw=W-pad*2,ih=H-pad*2,n=data.length;
+  let mn=Math.min(...data.map(d=>d.v)),mx=Math.max(...data.map(d=>d.v));
+  if(band&&band.sd){mn=Math.min(mn,band.mean-band.sd);mx=Math.max(mx,band.mean+band.sd);}
+  if(mn===mx){mn-=1;mx+=1;}
+  const X=i=>pad+(n===1?iw/2:iw*i/(n-1)), Y=v=>pad+ih*(1-(v-mn)/(mx-mn));
+  const pts=data.map((d,i)=>`${X(i).toFixed(1)},${Y(d.v).toFixed(1)}`).join(" ");
+  const last=data[data.length-1], id="g"+(uid++);
+  const area=`${pad},${(pad+ih).toFixed(1)} ${pts} ${X(n-1).toFixed(1)},${(pad+ih).toFixed(1)}`;
+  let bandSvg="";
+  if(band&&band.sd){
+    const yT=Y(band.mean+band.sd), yB=Y(band.mean-band.sd), yM=Y(band.mean);
+    bandSvg=`<rect x="${pad}" y="${yT.toFixed(1)}" width="${iw}" height="${(yB-yT).toFixed(1)}" style="fill:var(--dim)" opacity="0.10"/>
+      <line x1="${pad}" x2="${pad+iw}" y1="${yM.toFixed(1)}" y2="${yM.toFixed(1)}" style="stroke:var(--dim)" stroke-dasharray="3 3" opacity="0.45" vector-effect="non-scaling-stroke"/>`;
+  }
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    <defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="${color}" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+    ${bandSvg}
+    ${fill?`<polygon points="${area}" fill="url(#${id})"/>`:""}
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+    <circle cx="${X(n-1).toFixed(1)}" cy="${Y(last.v).toFixed(1)}" r="3.2" fill="${color}"/>
+  </svg>`;
+}
+
+// ---- render ----
+function renderHero(){
+  const el=document.getElementById("hero");
+  el.innerHTML=HERO.map(k=>{
+    const me=META[k], v=curVal(k);
+    if(v===null) return `<div class="tile empty"><div class="lab">${me.label}</div><div class="val">no data</div></div>`;
+    const avg=seriesAvg(k,7); let badge="";
+    if(avg!==null&&avg!==0){
+      const pct=(v-avg)/Math.abs(avg)*100; const better=me.good==="up"?pct>0:me.good==="down"?pct<0:null;
+      const cls=Math.abs(pct)<1?"flat":(better===null?"flat":(better?"up":"down"));
+      const arrow=pct>0?"▲":pct<0?"▼":"·";
+      badge=`<span class="delta ${cls}">${arrow} ${Math.abs(pct).toFixed(0)}%</span>`;
+    }
+    return `<div class="tile"><div class="lab">${me.label}${badge}</div>
+      <div class="val">${fmt(v,me.dec)}<small>${me.unit}</small></div>
+      <div class="spark">${chart((HIST[k]||[]).slice(-30),{h:34,color:me.color,fill:true})}</div></div>`;
+  }).join("");
+}
+function renderSynced(stat){
+  const el=document.getElementById("synced"); if(!el)return;
+  if(!stat||!stat.last_ha_update){el.textContent="";return;}
+  const t=new Date(stat.last_ha_update), now=new Date();
+  const mins=Math.round((now-t)/60000);
+  const ago=mins<60?`${mins}m`:mins<1440?`${Math.round(mins/60)}h`:`${Math.round(mins/1440)}d`;
+  el.textContent=`synced ${ago} ago`;
+}
+const RATING_COL={excellent:"var(--good)",good:"var(--good)",average:"var(--warn)",below:"var(--bad)",poor:"var(--bad)"};
+function renderAge(){
+  const a=(INS&&INS.age_assessment)||{};
+  const keys=Object.keys(a);
+  if(!keys.length){document.getElementById("agecard").style.display="none";return;}
+  document.getElementById("agecard").style.display="";
+  const rows=keys.map(k=>{
+    const x=a[k], col=RATING_COL[x.rating]||"var(--mut)";
+    return `<div class="blrow"><span class="nm" style="flex:1;min-width:84px">${x.label}</span>
+      <span class="tv">${x.value}</span>
+      <span class="rate" style="background:${col}">${x.rating}${x.approx?" ~":""}</span></div>`;
+  }).join("");
+  document.getElementById("agecard").innerHTML=`<h2>For your age (50, male)</h2>
+    <div class="muted" style="font-size:12px;margin-bottom:4px">Latest value rated against age/sex norms.</div>
+    ${rows}`;
+}
+function gauge(score,color){
+  const s=Math.max(0,Math.min(100,score==null?0:score));
+  const cx=70,cy=72,R=56,sw=13, pt=a=>[cx+R*Math.cos(a),cy-R*Math.sin(a)];
+  const [x0,y0]=pt(Math.PI),[x1,y1]=pt(0),[xe,ye]=pt(Math.PI*(1-s/100));
+  return `<svg width="140" height="86" viewBox="0 0 140 86" style="flex:none">
+    <path d="M${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1}" fill="none" style="stroke:var(--card2)" stroke-width="${sw}" stroke-linecap="round"/>
+    <path d="M${x0} ${y0} A${R} ${R} 0 0 1 ${xe.toFixed(1)} ${ye.toFixed(1)}" fill="none" style="stroke:${color}" stroke-width="${sw}" stroke-linecap="round"/>
+    <text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="30" font-weight="720" style="fill:${color}">${score==null?"–":score}</text>
+    <text x="${cx}" y="${cy+13}" text-anchor="middle" font-size="11" style="fill:var(--mut)">/ 100</text></svg>`;
+}
+function devBar(z,dir){
+  if(z==null) return `<div class="dev"><div class="dev-mid"></div></div>`;
+  const o=z*(dir||1), mag=Math.min(Math.abs(z),3)/3*50;
+  const col=(dir===0)?"var(--accent)":(o>0.3?"var(--good)":o<-0.3?"var(--bad)":"var(--mut)");
+  const style=z>0?`left:50%;width:${mag}%`:`left:${50-mag}%;width:${mag}%`;
+  return `<div class="dev"><div class="dev-mid"></div><div class="dev-fill" style="${style};background:${col}"></div></div>`;
+}
+function renderInsights(){
+  if(!INS){return;}
+  renderAge();
+  const r=INS.readiness||{}, b=INS.baselines||{}, tl=INS.training_load||{}, p=INS.patterns||{};
+  const sc=r.score, scol=sc==null?"var(--mut)":sc>=60?"var(--good)":sc<=35?"var(--bad)":"var(--warn)";
+  const order=["hrv","resting_hr","sleep","steps","weight","active_energy"];
+  const rows=order.filter(k=>b[k]).map(k=>{
+    const m=b[k], o=(m.z||0)*(m.dir||1);
+    const col=m.z==null?"var(--mut)":m.dir===0?"var(--mut)":o>0.3?"var(--good)":o<-0.3?"var(--bad)":"var(--mut)";
+    const txt=m.z==null?"—":`${m.z>0?"+":""}${m.z} SD`;
+    return `<div class="blrow"><span class="nm">${m.label}</span><span class="tv">${m.today??"–"}</span>
+      ${devBar(m.z,m.dir)}<span class="z" style="color:${col}">${txt}</span></div>`;
+  }).join("");
+  document.getElementById("readiness").innerHTML=`<h2>Readiness</h2>
+    <div class="ring">${gauge(sc,scol)}
+      <div><span class="rlabel" style="background:${scol};color:#fff">${r.label||""}</span>
+      <div class="muted" style="font-size:12.5px;margin-top:8px">Each metric below shows today vs your 90-day baseline (centre = normal, right = better).</div></div></div>
+    ${rows}`;
+  // Training load — acute vs chronic bars
+  const ratio=tl.ratio, rcol=ratio==null?"var(--mut)":ratio>1.3?"var(--warn)":ratio<0.8?"var(--mut)":"var(--good)";
+  const lmax=Math.max(tl.acute_7d||0,tl.chronic_28d||0)||1;
+  const lb=(lab,v)=>`<div class="loadbar"><div class="t"><span>${lab}</span><span>${v??"–"}</span></div>
+    <div class="bar2"><i style="width:${Math.round((v||0)/lmax*100)}%"></i></div></div>`;
+  const arrow=(a,b2,good)=>{if(a==null||b2==null)return"";const up=a>b2,ok=good==="up"?up:!up;return `<span style="color:${ok?'var(--good)':'var(--bad)'}">${up?"▲":"▼"}</span>`;};
+  document.getElementById("loadcard").innerHTML=`<h2>Training load vs recovery</h2>
+    <div class="loadbars">${lb("Acute · 7d",tl.acute_7d)}${lb("Chronic · 28d",tl.chronic_28d)}</div>
+    <div class="ins-line"><span class="pill" style="color:${rcol}">ratio ${ratio??"–"} — ${tl.flag||""}</span>
+      <span class="muted" style="font-size:12px">&gt;1.3 ramping · &lt;0.8 easing</span></div>
+    <div class="ins-line"><span class="k">HRV</span> ${tl.hrv_7d??"–"} → ${tl.hrv_28d??"–"} ${arrow(tl.hrv_7d,tl.hrv_28d,"up")}
+      &nbsp;&nbsp;<span class="k">Resting HR</span> ${tl.resting_hr_7d??"–"} → ${tl.resting_hr_28d??"–"} ${arrow(tl.resting_hr_7d,tl.resting_hr_28d,"down")}
+      <span class="muted" style="font-size:12px">(7d → 28d)</span></div>`;
+  // Patterns — weekday HRV bar chart + correlations + drift
+  const wk=p.weekday_hrv||{}, days=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  const present=days.map(d=>wk[d]).filter(v=>v!=null);
+  let wkhtml="";
+  if(present.length){
+    const mx=Math.max(...present), mn=Math.min(...present), base=mn-(mx-mn)*0.4||mn*0.9;
+    const best=days.filter(d=>wk[d]!=null).reduce((a,c)=>wk[c]>wk[a]?c:a);
+    const worst=days.filter(d=>wk[d]!=null).reduce((a,c)=>wk[c]<wk[a]?c:a);
+    wkhtml=`<div class="muted" style="font-size:12px;margin-top:4px">Average HRV by weekday</div>
+      <div class="wkbars">${days.map(d=>{
+        const v=wk[d]; if(v==null)return `<div class="wkbar"><span>${d}</span></div>`;
+        const h=Math.max(6,Math.round((v-base)/(mx-base)*100));
+        const cls=d===best?"best":d===worst?"worst":"";
+        return `<div class="wkbar ${cls}"><b>${v}</b><i style="height:${h}%"></i><span>${d}</span></div>`;
+      }).join("")}</div>`;
+  }
+  const cors=(p.correlations||[]).map(c=>{
+    const w=Math.min(Math.abs(c.r),1)*100, col=c.r>0?"var(--good)":"var(--bad)";
+    return `<div class="ins-line" style="margin:8px 0 2px">${c.label} <b>r=${c.r}</b></div>
+      <div class="bar2" style="height:8px;background:var(--card2);border-radius:99px;overflow:hidden"><i style="display:block;height:100%;width:${w}%;background:${col};border-radius:99px"></i></div>`;
+  }).join("") || `<div class="muted" style="font-size:13px;margin-top:6px">No strong day-to-day correlations yet — more overlapping data needed.</div>`;
+  const d=p.drift_per_year||{};
+  const dr=(k,lab,unit,goodDown)=>{if(d[k]==null)return"";const bad=goodDown?d[k]>0:d[k]<0;
+    return `<span class="k">${lab}</span> ${d[k]>0?"+":""}${d[k]}${unit}/yr <span style="color:${bad?'var(--bad)':'var(--good)'}">${bad?"⚠":"✓"}</span>&nbsp;&nbsp;`;};
+  const beh=(p.behaviour||[]).map(c=>{
+    const w=Math.min(Math.abs(c.r),1)*100, col=c.r>0?"var(--good)":"var(--bad)";
+    return `<div class="ins-line" style="margin:8px 0 2px">${c.label} <b>r=${c.r}</b> <span class="k">(n=${c.n})</span></div>
+      <div class="bar2" style="height:8px;background:var(--card2);border-radius:99px;overflow:hidden"><i style="display:block;height:100%;width:${w}%;background:${col};border-radius:99px"></i></div>`;
+  }).join("") || `<div class="muted" style="font-size:13px;margin-top:6px">Log a few evenings (drink / eat clean / work stress) — behaviour↔recovery links appear after ~10 days.</div>`;
+  document.getElementById("patterns").innerHTML=`<h2>Your patterns</h2>
+    ${wkhtml}
+    <div class="section-h" style="margin:16px 2px 2px">Behaviour → recovery</div>${beh}
+    <div class="section-h" style="margin:16px 2px 2px">Metric correlations</div>${cors}
+    <div class="section-h" style="margin:16px 2px 4px">Long-term drift</div>
+    <div class="ins-line">${dr("hrv","HRV","ms",false)}${dr("resting_hr","Resting HR","bpm",true)}${dr("weight","Weight","kg",true)}${dr("vo2_max","VO₂","",false)}</div>`;
+}
+
+function renderRanges(){
+  document.getElementById("ranges").innerHTML=RANGES.map(([n,l])=>
+    `<button class="range ${n===histDays?'on':''}" onclick="setRange(${n})">${l}</button>`).join("");
+}
+async function setRange(n){
+  histDays=n; renderRanges();
+  document.getElementById("trends").innerHTML=`<span class="skel">Loading…</span>`;
+  try{ HIST=(await fetch(`${S.settings.hub}/history?days=${n}`).then(r=>r.json()))||{}; }catch(e){}
+  renderHero(); renderTrends();
+}
+function renderTrends(){
+  const el=document.getElementById("trends");
+  const keys=TRENDS.filter(k=>(HIST[k]||[]).length);
+  if(!keys.length){el.innerHTML=`<span class="skel">No history yet — trends build daily from here (or backfill via a Health Auto Export bulk export).</span>`;return;}
+  el.innerHTML=keys.map(k=>{
+    const me=META[k], d=HIST[k], vs=d.map(x=>x.v);
+    const cur=d[d.length-1].v, mn=Math.min(...vs), mx=Math.max(...vs);
+    const bl=INS&&INS.baselines&&INS.baselines[k];
+    const band=bl?{mean:bl.mean,sd:bl.sd}:null;
+    return `<div class="tcard"><div class="top"><span class="nm">${me.label}</span>
+      <span class="cur">${fmt(cur,me.dec)} <small style="color:var(--mut);font-size:11px">${me.unit}</small></span></div>
+      <div class="rng">${d.length} day${d.length>1?"s":""} · ${fmt(mn,me.dec)}–${fmt(mx,me.dec)}${band?" · band = your 90d normal":""}</div>
+      ${chart(d,{h:80,color:me.color,band})}</div>`;
+  }).join("");
+}
+const COMP_COL={"ahead":"var(--good)","on track":"var(--good)","slightly behind":"var(--warn)","behind":"var(--bad)"};
+function compBadge(c){
+  if(!c||c.expected==null)return"";
+  const col=COMP_COL[c.status]||"var(--mut)";
+  return `<span class="rate" style="background:${col};min-width:0">${c.status} · ${c.actual}/${c.expected}</span>`;
+}
+function renderWorkout(){
+  const el=document.getElementById("wk");
+  if(!WORKOUT){el.innerHTML=`<span class="skel">No workout data.</span>`;return;}
+  const w=WORKOUT, pct=w.total?Math.round((w.position-1)/w.total*100):0;
+  const comp=INS&&INS.compliance;
+  const log=(STATE.log||[]).slice(-6).reverse()
+    .map(e=>`<span>✓ ${e.focus.split("—")[0].trim()}</span>`).join("");
+  el.innerHTML=`<h2>Next workout</h2>
+    <div class="focus">${w.focus}</div>
+    <div class="meta">${w.block} · Week ${w.week} · Session ${w.position} of ${w.total} &nbsp; ${compBadge(comp)}</div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="sum">${w.summary}</div>
+    ${w.detail?`<details><summary>Full session</summary><pre>${w.detail}</pre></details>`:""}
+    ${log?`<div class="log">${log}</div>`:""}
+    <div class="muted" style="font-size:12px;margin-top:10px">Mark done on the HA card → it advances here too.</div>`;
+}
+
+function renderPlan(){
+  if(!PROG) return;
+  const b=PROG.block, d=PROG.design||{}, cur=PROG.cursor;
+  const shape=Object.entries(d.week_shape||{}).map(([k,v])=>`<span>${k}: ${v.split("—")[0].trim()}</span>`).join("");
+  document.getElementById("planHead").innerHTML=`
+    <h2>${b.name||"Plan"} &nbsp; ${compBadge(PROG.compliance)}</h2>
+    <div class="muted" style="font-size:13px;margin:2px 0 10px">${d.style||""} · ${b.weeks||4}-week block · re-plan ${b.next_replan||"~monthly"}</div>
+    <div class="chips2">${shape}</div>
+    <div class="section-h" style="margin:16px 2px 4px">How it's built</div>
+    <ul class="rules">${(d.progression_rules||[]).map(r=>`<li>${r}</li>`).join("")}</ul>
+    ${PROG.notion_url?`<div style="margin-top:10px"><a href="${PROG.notion_url}" target="_blank">Open source in Notion →</a></div>`:""}`;
+  document.getElementById("planSeq").innerHTML=(PROG.sequence||[]).map(s=>{
+    const cls=s.index<cur?"done":(s.index===cur?"cur":""), tag=s.index<cur?"✓":(s.index===cur?"▶":"");
+    return `<div class="pl-row ${cls}"><div class="pl-num">Wk${s.week} · #${s.index+1}</div>
+      <div class="pl-body"><div class="pl-focus">${tag} ${s.focus}</div>
+      <div class="pl-sum">${s.summary}</div>
+      <details><summary>Detail</summary><pre>${s.detail}</pre></details></div></div>`;
+  }).join("");
+}
+
+// ---- coaching (automatic, cached per day) ----
+function showCoach(text,date){
+  document.getElementById("coach").innerHTML=mdCoach(text);
+  document.getElementById("coachStamp").textContent=date===todayISO?"updated today":("from "+date);
+}
+function mdCoach(t){
+  return t.replace(/^###?\s*(TODAY)\s*$/gmi,"<h3>Today</h3>")
+          .replace(/^###?\s*(REST OF WEEK)\s*$/gmi,"<h3>Rest of week</h3>")
+          .replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")
+          .replace(/^\s*[-•]\s+(.*)$/gm,"<li>$1</li>")
+          .replace(/(<li>[\s\S]*?<\/li>)/g,"<ul>$1</ul>");
+}
+async function runCoach(force){
+  const btn=document.getElementById("coachBtn");
+  if(!force && S.coach.date===todayISO){showCoach(S.coach.analysis,S.coach.date);return;}
+  btn.disabled=true;btn.textContent="Thinking…";
+  document.getElementById("coach").innerHTML=`<span class="skel">Analysing your data…</span>`;
+  try{
+    const body={summary:S.summary,today:METRICS,trends:HIST,workout:WORKOUT,log:(STATE.log||[]).slice(-12),model:S.settings.model};
+    let out=await fetch(`${S.settings.hub}/coach`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(async r=>{if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||r.status);return r.json();});
+    showCoach(out.analysis,todayISO);
+    S.coach={date:todayISO,analysis:out.analysis};
+    if(out.summary){S.summary=out.summary; STATE.summary=out.summary;
+      fetch(`${S.settings.hub}/state`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(STATE)}).catch(()=>{});}
+    save();
+  }catch(e){
+    document.getElementById("coach").innerHTML=`<span class="skel">Coaching unavailable: ${e.message}</span>`;
+  }finally{ btn.disabled=false;btn.textContent="Refresh analysis"; }
+}
+
+// ---- settings ----
+function openSettings(){document.getElementById("hub").value=S.settings.hub;document.getElementById("model").value=S.settings.model;document.getElementById("apiKey").value=S.settings.apiKey;setDlg.showModal();}
+function saveSettings(){S.settings.hub=document.getElementById("hub").value.trim()||S.settings.hub;S.settings.model=document.getElementById("model").value;S.settings.apiKey=document.getElementById("apiKey").value.trim();save();setDlg.close();toast("Saved");loadAll(true);}
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2000);}
+</script>
+</body>
+</html>

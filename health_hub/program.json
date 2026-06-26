@@ -1,0 +1,88 @@
+{
+  "_comment": "Self-contained training plan + everything needed to regenerate a block. The hub reads this (server.py builds the session queue from it); the app shows it on the Plan tab. To re-plan (~22nd monthly): bump block.name/start/next_replan and adjust week_params (and sessions if the movements change), following design.progression_rules.",
+
+  "notion_url": "https://app.notion.com/p/389db491ceff812490abe0377700c74e",
+
+  "design": {
+    "athlete": "Mark, 50 — MTI-style strength + endurance",
+    "style": "Mountain Tactical Institute (MTI)",
+    "block_weeks": 4,
+    "training_weekdays": ["Mon", "Tue", "Thu", "Fri", "Sat"],
+    "include_rest_in_queue": false,
+    "replan_cadence": "~22nd monthly",
+    "week_shape": {
+      "Mon": "Strength A — Hinge + Push",
+      "Tue": "Endurance — Z2",
+      "Wed": "REST",
+      "Thu": "Strength B — Squat + Pull",
+      "Fri": "Work Capacity — grind",
+      "Sat": "Endurance — long",
+      "Sun": "REST"
+    },
+    "progression_rules": [
+      "5 training days + 2 fixed rest (Wed & Sun) — rest is non-negotiable",
+      "Main lifts wave 5 -> 6 -> 7 -> 8 reps across the 4 weeks",
+      "Week-1 finishing load is Hard-But-Doable; later weeks R1 50% / R2 75% / R3 85% / R4-5 finishing",
+      "Box Squat stays 6x4 every week — add load, not reps",
+      "Work Capacity grind climbs 20 -> 24 -> 28 -> 30 min",
+      "Endurance: Tue 45/45/50/50 min, Sat 60/60/70/70 min",
+      "If a top set isn't clean, repeat the week instead of progressing"
+    ]
+  },
+
+  "block": {
+    "name": "Block 1 — Strength Base",
+    "start": "2026-06-22",
+    "next_replan": "2026-07-22",
+    "week_params": {
+      "1": {"reps": 5, "wcap": 20, "tue": 45, "sat": 60},
+      "2": {"reps": 6, "wcap": 24, "tue": 45, "sat": 60},
+      "3": {"reps": 7, "wcap": 28, "tue": 50, "sat": 70},
+      "4": {"reps": 8, "wcap": 30, "tue": 50, "sat": 70}
+    },
+    "sessions": {
+      "Mon": {
+        "focus": "Strength A — Hinge + Push",
+        "type": "strength",
+        "summary": "Hinge Lift + Incline Bench @ {reps} reps + chassis finisher",
+        "detail": "Warm-up ~8-10 min (general cardio + WGS, band pull-aparts; specific: Hinge Lift + Scotty Bob).\nStrength 1 — 5 rounds: Hinge Lift @ {reps} reps (Wk1 build to Hard-But-Doable; later R1 50% / R2 75% / R3 85% / R4-5 finishing) + 3-6 Chin-Ups + Toe-Touch Complex.\nStrength 2 — 5 rounds: Incline Bench @ {reps} reps + 2-5 Pull-Ups + hip-flexor stretch.\nFinisher — 5 rounds: 8 Sandbag Get-Up @ 18/27kg + 10 Hanging Leg Raise.\nCool-down: foam roll back + 30s dead hang."
+      },
+      "Tue": {
+        "focus": "Endurance — Z2",
+        "type": "endurance",
+        "summary": "Zone 2 {tue} min · HR 125-135",
+        "detail": "Zone 2 — run / row / bike / spin / ruck @ 20kg / hike. Conversational, HR 125-135.\nDuration: {tue} min.\nOptional finisher: 4-6 x 20s strides / hill bursts, full recovery.\nCool-down: 5 min easy + calf/hip stretch."
+      },
+      "Wed": {
+        "focus": "REST",
+        "type": "rest",
+        "summary": "REST — walk / mobility only (non-negotiable)",
+        "detail": "Full rest day. Walk and mobility only. Wed rest is non-negotiable."
+      },
+      "Thu": {
+        "focus": "Strength B — Squat + Pull",
+        "type": "strength",
+        "summary": "Box Squat 6x4 (+load) + Pull-Ups + sandbag grind",
+        "detail": "Warm-up ~8-10 min (general cardio + WGS, Cossack, Spiderman, band pull-aparts; specific: Box Squat light + Scotty Bob).\nStrength — 6 rounds: 4 Box Squat (build fast to Hard-But-Doable by round 4; hold 4-6) + 3-5 Strict Pull-Up + 3rd-World Squat stretch. Add LOAD each week, not reps.\nFinisher — 4-round sandbag grind: 10 Sit-Up + 10 Good Morning + 5 Cross-Clean/side @ 18/27kg.\nCarry burnout: 2 x 40m Farmer Carry + 20m Bear-Hug Walk.\nCool-down: foam roll legs+back + Pigeon 60s/side."
+      },
+      "Fri": {
+        "focus": "Work Capacity — grind",
+        "type": "conditioning",
+        "summary": "{wcap}-min grind + 9-min KB finisher",
+        "detail": "Warm-up — 3 rounds: 10 Air Squat + 10 Push-Up + 5 Prone-to-Sprint + stretch.\nMain grind — for time, {wcap} min steady (not frantic): 4 Sandbag Cross-Clean + 4 Clean & Press + 20 Step-Ups @ 12-20in, all @ 18/27kg.\nFinisher — 9-min grind: 15 KB Swing @ 12/16kg + 3 Prone-to-Sprint + walk back.\nCool-down: hip-flexor stretch + foam roll legs."
+      },
+      "Sat": {
+        "focus": "Endurance — long",
+        "type": "endurance",
+        "summary": "Long Zone 2 / ruck {sat} min · HR 125-135",
+        "detail": "Zone 2 long — run / row / bike / ruck @ 20kg / hike. Conversational, HR 125-135.\nDuration: {sat} min. Saturday = longer or ruck.\nCool-down: 5 min easy + calf/hip stretch."
+      },
+      "Sun": {
+        "focus": "REST",
+        "type": "rest",
+        "summary": "REST",
+        "detail": "Full rest day. Sun rest is non-negotiable."
+      }
+    }
+  }
+}
