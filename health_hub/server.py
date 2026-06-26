@@ -258,8 +258,9 @@ def current_session() -> dict:
     return s
 
 
-def advance_session(notes=None) -> dict:
-    """Mark the current session done, move the cursor to the next, refresh the card."""
+def advance_session(notes=None, workout=None) -> dict:
+    """Mark the current session done, move the cursor to the next, refresh the card.
+    `workout` (if from a recorded Apple workout) is stored so the plan shows what matched it."""
     st = load_state()
     i = st.get("cursor", 0)
     if i < len(SEQUENCE):
@@ -268,6 +269,7 @@ def advance_session(notes=None) -> dict:
             "index": i, "focus": s["focus"], "week": s["week"],
             "completed_at": datetime.now().isoformat(timespec="seconds"),
             "notes": notes,
+            "workout": workout,   # {type, date} when matched from a recorded workout
         })
         st["cursor"] = i + 1
         save_state(st)
@@ -364,7 +366,8 @@ def apply_workouts() -> int:
             if cur.get("done_block"):
                 break
             if w["category"] == cur["type"]:
-                advance_session(notes=f"auto: {w['type']} on {w['date']}")
+                advance_session(notes=f"auto: {w['type']} on {w['date']}",
+                                workout={"type": w["type"], "date": w["date"], "category": w["category"]})
                 applied.add(w["id"])
                 advanced += 1
                 progress = True
@@ -1230,8 +1233,12 @@ class Handler(BaseHTTPRequestHandler):
         day = (q.get("date", [date.today().isoformat()])[0])
 
         if u.path in ("/", "/index.html"):
+            # Prefer an override at /share/health/index.html (editable via Samba, no rebuild),
+            # else the version baked into the image/source.
+            override = "/share/health/index.html"
+            path = override if os.path.exists(override) else os.path.join(HERE, "index.html")
             try:
-                with open(os.path.join(HERE, "index.html"), "rb") as f:
+                with open(path, "rb") as f:
                     self._send(200, f.read(), "text/html; charset=utf-8")
             except FileNotFoundError:
                 self._send(404, {"error": "index.html not found"})
@@ -1242,15 +1249,27 @@ class Handler(BaseHTTPRequestHandler):
         elif u.path == "/sequence":
             self._send(200, {"cursor": load_state().get("cursor", 0), "sequence": SEQUENCE})
         elif u.path == "/program":
+            st = load_state()
+            cur = st.get("cursor", 0)
+            logmap = {e["index"]: e for e in st.get("log", []) if "index" in e}
+            seq = []
+            for s in SEQUENCE:
+                item = dict(s)
+                i = s["index"]
+                item["status"] = "done" if i < cur else ("current" if i == cur else "upcoming")
+                lg = logmap.get(i)
+                item["matched"] = lg.get("workout") if lg else None   # recorded workout linked to this session
+                item["completed_at"] = lg.get("completed_at") if lg else None
+                seq.append(item)
             self._send(200, {
                 "design": PROGRAM_DATA.get("design", {}),
                 "block": {"name": BLOCK_NAME, "start": BLOCK_START, "weeks": BLOCK_WEEKS,
                           "next_replan": PROGRAM_DATA.get("block", {}).get("next_replan")},
                 "notion_url": NOTION_URL,
-                "cursor": load_state().get("cursor", 0),
-                "sequence": SEQUENCE,
+                "cursor": cur,
+                "sequence": seq,
                 "compliance": compliance(),
-                "log": load_state().get("log", []),
+                "log": st.get("log", []),
             })
         elif u.path == "/metrics":
             self._send(200, metrics_for(day))

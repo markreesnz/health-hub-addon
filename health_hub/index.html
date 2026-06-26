@@ -28,8 +28,11 @@
   .section-h{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);
     margin:2px 2px 10px;font-weight:600}
 
+  /* dashboard top: today metrics beside today's workout */
+  .dash-top{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:start}
+  @media (max-width:820px){.dash-top{grid-template-columns:1fr}}
   /* hero tiles */
-  .hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+  .hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:12px}
   .tile{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);
     border-radius:16px;padding:15px 16px 10px;position:relative;overflow:hidden}
   .tile .lab{font-size:12px;color:var(--mut);letter-spacing:.03em;display:flex;justify-content:space-between;align-items:center}
@@ -86,6 +89,9 @@
   .pl-num{font-size:11px;color:var(--dim);min-width:50px;font-weight:600;padding-top:2px}
   .pl-body{flex:1} .pl-focus{font-weight:620} .pl-sum{font-size:13px;color:var(--mut);margin-top:1px}
   .pl-row pre{white-space:pre-wrap;font:inherit;font-size:13px;color:var(--mut);margin:6px 0 0}
+  .wlink{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;margin-left:6px;white-space:nowrap}
+  .wlink.ok{background:rgba(21,160,107,.14);color:var(--good)}
+  .wlink.man{background:var(--card2);color:var(--mut)}
   .pl-row summary{cursor:pointer;color:var(--accent);font-size:12px;margin-top:5px}
   /* insights */
   .ring{display:flex;align-items:center;gap:18px;margin:4px 0 10px}
@@ -156,12 +162,14 @@
 
 <div class="wrap">
   <div class="panel active" id="panel-dash">
-    <div><div class="section-h">Today</div><div class="hero" id="hero"><span class="skel">Loading…</span></div></div>
+    <div class="dash-top">
+      <div><div class="section-h">Today</div><div class="hero" id="hero"><span class="skel">Loading…</span></div></div>
+      <div><div class="section-h">Today's workout</div><div class="card wk" id="wk"><span class="skel">Loading workout…</span></div></div>
+    </div>
     <div>
       <div class="rangebar"><span class="section-h" style="margin:0">Trends</span><span class="ranges" id="ranges"></span></div>
       <div class="trends" id="trends"><span class="skel">Loading…</span></div>
     </div>
-    <div class="card wk" id="wk"><span class="skel">Loading workout…</span></div>
   </div>
 
   <div class="panel" id="panel-coach">
@@ -463,14 +471,14 @@ function renderWorkout(){
   const comp=INS&&INS.compliance;
   const log=(STATE.log||[]).slice(-6).reverse()
     .map(e=>`<span>✓ ${e.focus.split("—")[0].trim()}</span>`).join("");
-  el.innerHTML=`<h2>Next workout</h2>
+  el.innerHTML=`
     <div class="focus">${w.focus}</div>
     <div class="meta">${w.block} · Week ${w.week} · Session ${w.position} of ${w.total} &nbsp; ${compBadge(comp)}</div>
     <div class="bar"><i style="width:${pct}%"></i></div>
     <div class="sum">${w.summary}</div>
     ${w.detail?`<details><summary>Full session</summary><pre>${w.detail}</pre></details>`:""}
     ${log?`<div class="log">${log}</div>`:""}
-    <div class="muted" style="font-size:12px;margin-top:10px">Mark done on the HA card → it advances here too.</div>`;
+    <div class="muted" style="font-size:12px;margin-top:10px">Auto-advances when a matching Apple workout is recorded (or tap Done on the HA card).</div>`;
 }
 
 function renderPlan(){
@@ -484,10 +492,26 @@ function renderPlan(){
     <div class="section-h" style="margin:16px 2px 4px">How it's built</div>
     <ul class="rules">${(d.progression_rules||[]).map(r=>`<li>${r}</li>`).join("")}</ul>
     ${PROG.notion_url?`<div style="margin-top:10px"><a href="${PROG.notion_url}" target="_blank">Open source in Notion →</a></div>`:""}`;
+  const pretty=t=>(t||"").replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+  const dmy=iso=>{if(!iso)return"";const d=new Date(iso+"T00:00:00");return d.toLocaleDateString(undefined,{day:"numeric",month:"short"});};
   document.getElementById("planSeq").innerHTML=(PROG.sequence||[]).map(s=>{
-    const cls=s.index<cur?"done":(s.index===cur?"cur":""), tag=s.index<cur?"✓":(s.index===cur?"▶":"");
+    const st=s.status||(s.index<cur?"done":(s.index===cur?"current":"upcoming"));
+    const cls=st==="done"?"done":(st==="current"?"cur":""), tag=st==="done"?"✓":(st==="current"?"▶":"");
+    // connection: which recorded workout completed this plan session
+    let link="";
+    if(st==="done"){
+      let matched=s.matched;
+      if(!matched){ // fallback: derive from the log entry / notes "auto: <type> on <date>"
+        const lg=(PROG.log||[]).find(e=>e.index===s.index);
+        if(lg&&lg.workout) matched=lg.workout;
+        else if(lg&&lg.notes){const m=/auto:\s*(.+?)\s+on\s+(\d{4}-\d\d-\d\d)/.exec(lg.notes); if(m)matched={type:m[1],date:m[2]};}
+      }
+      link = matched
+        ? `<span class="wlink ok">🏋️ ${pretty(matched.type)} · ${dmy(matched.date)}</span>`
+        : `<span class="wlink man">✓ marked done</span>`;
+    }
     return `<div class="pl-row ${cls}"><div class="pl-num">Wk${s.week} · #${s.index+1}</div>
-      <div class="pl-body"><div class="pl-focus">${tag} ${s.focus}</div>
+      <div class="pl-body"><div class="pl-focus">${tag} ${s.focus} ${link}</div>
       <div class="pl-sum">${s.summary}</div>
       <details><summary>Detail</summary><pre>${s.detail}</pre></details></div></div>`;
   }).join("");
