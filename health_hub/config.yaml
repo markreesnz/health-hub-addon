@@ -3,7 +3,7 @@
 # Settings → Add-ons → Add-on Store → ⋮ → Check for updates → "Health Hub" → Install.
 name: Health Hub
 slug: health_hub
-version: "1.1.0"
+version: "1.2.0"
 description: Evening check-in + cursor-based workout queue; Oura/Apple Health ingest + AI coaching
 arch:
   - aarch64
@@ -11,6 +11,11 @@ arch:
 init: false
 boot: auto
 startup: services
+# Remote access through HA's authenticated proxy (HA app / Nabu Casa), shown in the sidebar.
+ingress: true
+ingress_port: 8768
+panel_icon: mdi:heart-pulse
+panel_title: Health
 # Auto-restart if the hub ever stops.
 watchdog: "tcp://[HOST]:[PORT:8768]"
 ports:

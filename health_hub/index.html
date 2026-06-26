@@ -216,9 +216,12 @@
 const LS="mark-health-v2";
 const todayISO=new Date().toLocaleDateString("en-CA");
 let S=load();
-function dflt(){return {settings:{hub:(location.port?location.origin:"http://localhost:8768"),model:"claude-sonnet-4-6",apiKey:""},summary:"",coach:{}};}
+function dflt(){return {settings:{hub:"",model:"claude-sonnet-4-6",apiKey:""},summary:"",coach:{}};}
 function load(){try{return Object.assign(dflt(),JSON.parse(localStorage.getItem(LS)||"{}"));}catch(e){return dflt();}}
 function save(){localStorage.setItem(LS,JSON.stringify(S));}
+// Same-origin base: empty hub = use the current page path (works on the LAN URL AND under HA Ingress).
+// A non-empty hub setting overrides (e.g. point at a different host).
+function hubBase(){return (S.settings.hub||location.pathname).replace(/\/+$/,"");}
 
 let METRICS={},HIST={},WORKOUT=null,STATE={},PROG=null,INS=null;
 let uid=0;
@@ -250,7 +253,7 @@ function showTab(t){
 loadAll();
 
 async function loadAll(force){
-  const h=S.settings.hub;
+  const h=hubBase();
   try{
     const [m,hist,w,st,prog,ins,stat]=await Promise.all([
       fetch(`${h}/metrics?date=${todayISO}`).then(r=>r.json()),
@@ -264,7 +267,7 @@ async function loadAll(force){
     METRICS=m||{};HIST=hist||{};WORKOUT=w;STATE=st||{};PROG=prog;INS=ins;
     renderSynced(stat);
     if(st&&st.summary)S.summary=st.summary,save();
-  }catch(e){ document.getElementById("hero").innerHTML=`<span class="skel">Hub offline (${S.settings.hub}). Check ⚙.</span>`; return; }
+  }catch(e){ document.getElementById("hero").innerHTML=`<span class="skel">Hub offline. Check ⚙.</span>`; return; }
   renderRanges();renderHero();renderTrends();renderWorkout();renderPlan();renderInsights();
   // coaching: cached per day unless forced
   if(force) runCoach(true);
@@ -440,7 +443,7 @@ function renderRanges(){
 async function setRange(n){
   histDays=n; renderRanges();
   document.getElementById("trends").innerHTML=`<span class="skel">Loading…</span>`;
-  try{ HIST=(await fetch(`${S.settings.hub}/history?days=${n}`).then(r=>r.json()))||{}; }catch(e){}
+  try{ HIST=(await fetch(`${hubBase()}/history?days=${n}`).then(r=>r.json()))||{}; }catch(e){}
   renderHero(); renderTrends();
 }
 function renderTrends(){
@@ -536,11 +539,11 @@ async function runCoach(force){
   document.getElementById("coach").innerHTML=`<span class="skel">Analysing your data…</span>`;
   try{
     const body={summary:S.summary,today:METRICS,trends:HIST,workout:WORKOUT,log:(STATE.log||[]).slice(-12),model:S.settings.model};
-    let out=await fetch(`${S.settings.hub}/coach`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(async r=>{if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||r.status);return r.json();});
+    let out=await fetch(`${hubBase()}/coach`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(async r=>{if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||r.status);return r.json();});
     showCoach(out.analysis,todayISO);
     S.coach={date:todayISO,analysis:out.analysis};
     if(out.summary){S.summary=out.summary; STATE.summary=out.summary;
-      fetch(`${S.settings.hub}/state`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(STATE)}).catch(()=>{});}
+      fetch(`${hubBase()}/state`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(STATE)}).catch(()=>{});}
     save();
   }catch(e){
     document.getElementById("coach").innerHTML=`<span class="skel">Coaching unavailable: ${e.message}</span>`;
